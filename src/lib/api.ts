@@ -270,9 +270,9 @@ export const api = {
         node_id: "preview-node",
         hostname: "Mac-mini",
         platform: "macos",
-        endpoint_url: "http://192.168.8.225:48712",
+        endpoint_url: "http://192.168.1.100:48712",
         bind_address: "0.0.0.0:48712",
-        token: "am_preview_token_only",
+        token: "am_demo_preview_token_not_real",
         transport: "lan_direct",
         server_running: true,
       };
