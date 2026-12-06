@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+target/
+src-tauri/target/
+src-tauri/gen/
+
+# Local databases & runtime state
+*.db
+*.db-shm
+*.db-wal
+.agentmeter/
+
+# Env & secrets
+.env
+.env.local
+.env.*.local
+.cargo/config.toml
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

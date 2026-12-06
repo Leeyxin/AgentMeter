@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "desktop-window",
+  "description": "Desktop tray popover & mini HUD controls",
+  "platforms": ["macOS", "windows", "linux"],
+  "windows": ["main", "mini-hud"],
+  "permissions": [
+    "core:window:allow-hide",
+    "core:window:allow-show",
+    "core:window:allow-set-focus",
+    "core:window:allow-set-always-on-top",
+    "core:window:allow-start-dragging",
+    "autostart:default",
+    "global-shortcut:default"
+  ]
+}

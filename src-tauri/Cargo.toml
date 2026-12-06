@@ -1,0 +1,33 @@
+[package]
+name = "agentmeter"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Cross-platform AI Agent observability & quota companion (macOS, Windows, Android)"
+
+[lib]
+name = "agentmeter_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+agentmeter-core = { path = "../crates/agentmeter-core" }
+agentmeter-sync = { path = "../crates/agentmeter-sync" }
+anyhow.workspace = true
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tauri = { version = "2", features = ["macos-private-api", "image-png"] }
+tauri-plugin-notification = "2"
+tauri-plugin-opener = "2"
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png", "macos-private-api"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-global-shortcut = "2"
