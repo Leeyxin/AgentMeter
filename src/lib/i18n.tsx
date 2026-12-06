@@ -293,6 +293,8 @@ interface I18nContextValue {
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 function detectInitialLocale(): Locale {
+  const param = new URLSearchParams(window.location.search).get("lang");
+  if (param === "zh" || param === "en") return param;
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
     if (saved === "zh" || saved === "en") return saved;

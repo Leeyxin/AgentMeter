@@ -50,6 +50,8 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 function loadInitialTheme(): HudTheme {
+  const param = new URLSearchParams(window.location.search).get("theme");
+  if (param === "aether" || param === "apex" || param === "monolith") return param;
   try {
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (saved === "aether" || saved === "apex" || saved === "monolith") return saved;

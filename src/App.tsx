@@ -53,7 +53,14 @@ export default function App() {
     clearAlerts,
   } = useAgentMeter();
 
-  const [activeTab, setActiveTab] = useState<ActiveTab>("pulse");
+  const initialTab = (() => {
+    const param = new URLSearchParams(window.location.search).get("tab");
+    if (param === "pulse" || param === "sessions" || param === "health" || param === "sync") {
+      return param;
+    }
+    return "pulse";
+  })();
+  const [activeTab, setActiveTab] = useState<ActiveTab>(initialTab);
   const isMobile = runtime?.is_mobile ?? false;
   const enabledProviders = (snapshot?.providers ?? []).filter((p) => p.enabled);
   const alertCount = snapshot?.alerts?.length ?? 0;

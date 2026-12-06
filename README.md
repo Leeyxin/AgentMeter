@@ -1,4 +1,8 @@
-# AgentMeter
+<p align="center">
+  <img src="./src-tauri/icons/icon.svg" width="84" alt="AgentMeter Logo" />
+</p>
+
+<h1 align="center">AgentMeter</h1>
 
 <p align="center">
   <strong>跨平台（macOS / Windows / Android）AI 编程助手遥测仪表盘与配额伴侣</strong><br />
@@ -6,10 +10,49 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Leeyxin/AgentMeter/releases/latest">
+    <img src="https://img.shields.io/github/v/release/Leeyxin/AgentMeter?style=flat-square&color=22d3ee&label=Release" alt="Latest Release" />
+  </a>
+  <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Windows%20%7C%20Android-a78bfa?style=flat-square" alt="Platforms" />
+  <img src="https://img.shields.io/badge/Stack-Tauri%20v2%20%2B%20Rust%20%2B%20React-34d399?style=flat-square" alt="Tech Stack" />
+  <a href="./LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-slate?style=flat-square" alt="MIT License" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Leeyxin/AgentMeter/releases">下载安装包</a> ·
   <a href="./README.en.md">English</a> ·
   <a href="./docs/ARCHITECTURE.md">架构设计</a> ·
   <a href="./docs/ANDROID_WIDGET.md">Android 桌面小组件</a>
 </p>
+
+---
+
+## 界面预览
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/screenshots/deck-aether.png" width="320" alt="Aether Cyan HUD" /><br />
+      <sub><b>主仪表盘 · 赛博青（Aether Cyan）</b><br />180° 地平线弧 + ECG 脉搏 + 24 格 LED 燃料条 + 耗尽预测</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/screenshots/deck-apex.png" width="320" alt="Apex Red HUD" /><br />
+      <sub><b>一键换肤 · F1 赤红（Apex Red）</b><br />另内置极简点阵（Monolith Dot）与中/英文实时切换</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/screenshots/flux-analytics.png" width="320" alt="7-Day Flux & Project Attribution" /><br />
+      <sub><b>会话与归因 · 7 天通量波形</b><br />每日 Token 消耗柱状图 + 项目消耗归因榜 + 缓存命中率</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/screenshots/link-sync.png" width="320" alt="QR Pairing & Multi-Device Fleet" /><br />
+      <sub><b>跨端互联 · 二维码配对 & 舰队总览</b><br />局域网 / Tailscale 零部署扫码直连 Android + 多设备聚合</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
