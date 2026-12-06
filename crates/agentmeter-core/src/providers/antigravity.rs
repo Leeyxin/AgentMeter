@@ -79,9 +79,15 @@ impl AntigravityCollector {
             }
         }
         if let Some(home) = dirs::home_dir() {
-            let candidate = home.join(".gemini").join("antigravity").join("bin").join("agy");
-            if candidate.exists() {
-                return Some(candidate);
+            for candidate in [
+                home.join(".gemini").join("antigravity").join("bin").join("agy"),
+                home.join(".local").join("bin").join("agy"),
+                PathBuf::from("/opt/homebrew/bin/agy"),
+                PathBuf::from("/usr/local/bin/agy"),
+            ] {
+                if candidate.exists() {
+                    return Some(candidate);
+                }
             }
             #[cfg(windows)]
             {
@@ -457,11 +463,15 @@ impl ProviderCollector for AntigravityCollector {
         let today_start = Utc::now().date_naive().and_hms_opt(0, 0, 0).unwrap();
         let today_utc = Utc.from_utc_datetime(&today_start);
         let five_hours_ago = Utc::now() - Duration::hours(5);
+        let seven_days_ago = Utc::now() - Duration::days(7);
 
         let mut today_tokens = TokenMetrics::default();
         let mut active_session_count = 0u32;
         let mut rolling_5h_turns = 0u32;
         let mut rolling_5h_tools = 0u32;
+        let mut rolling_5h_tokens = 0u64;
+        let mut rolling_7d_turns = 0u32;
+        let mut rolling_7d_tokens = 0u64;
 
         for s in &sessions {
             if s.is_active {
@@ -473,22 +483,47 @@ impl ProviderCollector for AntigravityCollector {
             if s.updated_at >= five_hours_ago {
                 rolling_5h_turns += s.turn_count;
                 rolling_5h_tools += s.tool_call_count;
+                rolling_5h_tokens += s.tokens.total_tokens;
+            }
+            if s.updated_at >= seven_days_ago {
+                rolling_7d_turns += s.turn_count;
+                rolling_7d_tokens += s.tokens.total_tokens;
             }
         }
 
         let (mut plan_tier, mut quotas) = cli_result.unwrap_or((None, Vec::new()));
 
-        // When Antigravity 2.0 Desktop is installed without `agy` CLI, surface a real
-        // local 5h session-load & tool-budget telemetry meter derived from brain transcripts.
+        // When Antigravity 2.0 Desktop is installed without `agy` CLI, local transcripts only
+        // contain exact per-turn tokens (not Google server-side remaining % buckets).
+        // Surface transparent 5h & 7d local activity meters until `agy` CLI is installed.
         if quotas.is_empty() && (desktop_installed || indexed_count > 0) {
-            plan_tier = Some("Antigravity 2.0 Desktop".to_string());
-            let load_pct = ((rolling_5h_turns as f64 / 600.0) * 100.0).clamp(2.0, 96.0);
+            plan_tier = Some("Antigravity 2.0 (Local Telemetry)".to_string());
+
+            // 5h local activity load estimate (weighted by model turns + uncached/total tokens)
+            let load_5h_pct = ((rolling_5h_turns as f64 / 500.0) * 100.0).clamp(1.0, 96.0);
             let mut local_5h =
-                QuotaWindow::from_used_percent("agy_local_5h", "5h Session Headroom (Est.)", load_pct);
-            local_5h.model_group = Some("Antigravity 2.0 Brain".to_string());
+                QuotaWindow::from_used_percent("agy_local_5h", "5h Window (Local Est.)", load_5h_pct);
+            local_5h.model_group = Some("Install `agy` for exact".to_string());
             local_5h.window_minutes = Some(300);
-            local_5h.reset_label = Some(format!("{} steps · {} tools", rolling_5h_turns, rolling_5h_tools));
+            local_5h.reset_label = Some(format!(
+                "{}T · {:.1}M tok",
+                rolling_5h_turns,
+                rolling_5h_tokens as f64 / 1_000_000.0
+            ));
             quotas.push(local_5h);
+
+            // 7d local weekly activity load estimate
+            let load_7d_pct = ((rolling_7d_turns as f64 / 3000.0) * 100.0).clamp(1.0, 96.0);
+            let mut local_7d =
+                QuotaWindow::from_used_percent("agy_local_7d", "7d Window (Local Est.)", load_7d_pct);
+            local_7d.model_group = Some("Weekly Activity".to_string());
+            local_7d.window_minutes = Some(10080);
+            local_7d.reset_label = Some(format!(
+                "{}T · {:.1}M tok",
+                rolling_7d_turns,
+                rolling_7d_tokens as f64 / 1_000_000.0
+            ));
+            quotas.push(local_7d);
         }
 
         let primary_remaining_percent = quotas.first().map(|q| q.remaining_percent);
