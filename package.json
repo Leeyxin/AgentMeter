@@ -1,6 +1,6 @@
 {
   "name": "agentmeter",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Cross-platform (macOS, Windows, Android) AI coding agent observability & quota companion for Antigravity, Codex, and more.",
   "type": "module",

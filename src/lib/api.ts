@@ -17,7 +17,7 @@ function isTauriEnv(): boolean {
 const BROWSER_MOCK_RUNTIME: RuntimeInfo = {
   platform: "web-preview",
   is_mobile: false,
-  app_version: "0.1.0",
+  app_version: "0.1.1",
   hostname: "AgentMeter-Preview",
   node_id: "preview-node",
   global_shortcut: "⌘⇧M",
@@ -47,7 +47,7 @@ function buildBrowserPreviewSnapshot(): DashboardSnapshot {
       node_id: "preview-node",
       hostname: "Mac-mini",
       platform: "macos",
-      app_version: "0.1.0",
+      app_version: "0.1.1",
     },
     is_demo_mode: true,
     tray_summary_text: "AGY 76% · CDX 64%",
