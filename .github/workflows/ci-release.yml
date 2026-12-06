@@ -98,16 +98,46 @@ jobs:
           echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
           echo "NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
           echo "Using ANDROID_HOME=$SDK_DIR NDK_HOME=$NDK_DIR"
-      - name: Build Android APK
+      - name: Build Android Debug & Release APKs
         run: |
           npm ci
           npx tauri android init --ci
           npx tauri android build --apk --debug --target aarch64
+          npx tauri android build --apk --target aarch64
+
+          mkdir -p dist-android
+          DEBUG_APK=$(find src-tauri/gen/android/app/build/outputs/apk -name "*debug*.apk" | head -n 1)
+          RELEASE_APK=$(find src-tauri/gen/android/app/build/outputs/apk -name "*release*.apk" | head -n 1)
+
+          if [ -n "$DEBUG_APK" ]; then
+            cp "$DEBUG_APK" dist-android/AgentMeter-android-arm64-debug.apk
+          fi
+
+          if [ -n "$RELEASE_APK" ]; then
+            BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+            KEYSTORE_PATH="$RUNNER_TEMP/agentmeter-release.jks"
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_PATH" \
+              -storepass agentmeter \
+              -keypass agentmeter \
+              -alias agentmeter \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=AgentMeter, OU=Mobile, O=AgentMeter, L=Local, ST=Local, C=US"
+            "$BUILD_TOOLS/zipalign" -f -p 4 "$RELEASE_APK" "$RUNNER_TEMP/aligned-release.apk"
+            "$BUILD_TOOLS/apksigner" sign \
+              --ks "$KEYSTORE_PATH" \
+              --ks-key-alias agentmeter \
+              --ks-pass pass:agentmeter \
+              --key-pass pass:agentmeter \
+              --out dist-android/AgentMeter-android-arm64-release.apk \
+              "$RUNNER_TEMP/aligned-release.apk"
+          fi
+          ls -lh dist-android/
       - uses: actions/upload-artifact@v4
         with:
           name: AgentMeter-android-arm64-apk
-          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
-          if-no-files-found: warn
+          path: dist-android/*.apk
+          if-no-files-found: error
 
   publish-release:
     name: Publish GitHub Release
