@@ -155,7 +155,6 @@ impl AntigravityCollector {
             }
 
             let step_type = v.get("type").and_then(Value::as_str).unwrap_or("");
-            let source = v.get("source").and_then(Value::as_str).unwrap_or("");
             let content_len = v
                 .get("content")
                 .and_then(Value::as_str)
@@ -167,11 +166,11 @@ impl AntigravityCollector {
                 .map(|s| s.len() as u64)
                 .unwrap_or(0);
 
-            if step_type == "PLANNER_RESPONSE" || source == "MODEL" {
+            if step_type == "PLANNER_RESPONSE" {
                 turn_count += 1;
                 est_output_bytes += content_len;
                 est_thinking_bytes += thinking_len;
-            } else {
+            } else if step_type == "USER_INPUT" {
                 est_input_bytes += content_len;
             }
 
@@ -179,23 +178,47 @@ impl AntigravityCollector {
                 tool_call_count += calls.len() as u32;
             }
 
-            if let Some(usage) = v.get("usage").or_else(|| v.get("token_usage")) {
+            // 1. Real Antigravity 2.0 top-level per-step token telemetry:
+            //    `input_tokens` = fresh uncached prompt tokens,
+            //    `cache_read_tokens` = cached prompt tokens read on that step,
+            //    `output_tokens` = generated completion tokens.
+            let top_in = v.get("input_tokens").and_then(Value::as_u64);
+            let top_cache = v.get("cache_read_tokens").and_then(Value::as_u64);
+            let top_out = v.get("output_tokens").and_then(Value::as_u64);
+
+            if top_in.is_some() || top_cache.is_some() || top_out.is_some() {
                 has_explicit_usage = true;
-                tokens.input_tokens += usage
+                let uncached = top_in.unwrap_or(0);
+                let cached = top_cache.unwrap_or(0);
+                let out = top_out.unwrap_or(0);
+                let step_total_in = uncached + cached;
+                tokens.input_tokens += step_total_in;
+                tokens.cached_input_tokens += cached;
+                tokens.output_tokens += out;
+                tokens.total_tokens += step_total_in + out;
+            } else if let Some(usage) = v.get("usage").or_else(|| v.get("token_usage")) {
+                has_explicit_usage = true;
+                let u_in = usage
                     .get("input_tokens")
                     .or_else(|| usage.get("prompt_tokens"))
                     .and_then(Value::as_u64)
                     .unwrap_or(0);
-                tokens.cached_input_tokens += usage
+                let u_cache = usage
                     .get("cached_input_tokens")
                     .or_else(|| usage.get("cached_tokens"))
+                    .or_else(|| usage.get("cache_read_tokens"))
                     .and_then(Value::as_u64)
                     .unwrap_or(0);
-                tokens.output_tokens += usage
+                let u_out = usage
                     .get("output_tokens")
                     .or_else(|| usage.get("completion_tokens"))
                     .and_then(Value::as_u64)
                     .unwrap_or(0);
+                let total_in = if u_cache > u_in { u_in + u_cache } else { u_in };
+                tokens.input_tokens += total_in;
+                tokens.cached_input_tokens += u_cache;
+                tokens.output_tokens += u_out;
+                tokens.total_tokens += total_in + u_out;
             }
         }
 
@@ -555,5 +578,35 @@ Weekly Cap: 32% used
         assert_eq!(plan.as_deref(), Some("Pro"));
         assert_eq!(quotas.len(), 1);
         assert!((quotas[0].used_percent - 17.5).abs() < 0.01);
+    }
+
+    #[test]
+    fn parses_antigravity_brain_top_level_tokens() {
+        use std::io::Write;
+        let dir = std::env::temp_dir().join(format!("agentmeter_agy_test_{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file_path = dir.join("transcript.jsonl");
+        let mut f = File::create(&file_path).unwrap();
+        writeln!(
+            f,
+            r#"{{"step_index":1,"type":"PLANNER_RESPONSE","created_at":"2026-12-06T12:00:00Z","input_tokens":10000,"cache_read_tokens":0,"output_tokens":500}}"#
+        )
+        .unwrap();
+        writeln!(
+            f,
+            r#"{{"step_index":5,"type":"PLANNER_RESPONSE","created_at":"2026-12-06T12:02:00Z","input_tokens":2000,"cache_read_tokens":10000,"output_tokens":500}}"#
+        )
+        .unwrap();
+
+        let summary = AntigravityCollector::parse_brain_transcript("conv-12345678", &file_path).unwrap();
+        assert_eq!(summary.turn_count, 2);
+        assert_eq!(summary.tokens.input_tokens, 22_000);
+        assert_eq!(summary.tokens.cached_input_tokens, 10_000);
+        assert_eq!(summary.tokens.output_tokens, 1_000);
+        assert_eq!(summary.tokens.total_tokens, 23_000);
+        assert!((summary.tokens.cache_hit_rate_percent - (10_000.0 / 22_000.0 * 100.0)).abs() < 0.1);
+        assert!(summary.tokens.estimated_cost_usd > 0.02);
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
