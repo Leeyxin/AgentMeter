@@ -14,6 +14,7 @@ import {
   Smartphone,
   Trash2,
 } from "lucide-react";
+import { HudTooltip } from "@/components/HudTooltip";
 import { QrCodeCard } from "@/components/QrCodeCard";
 import { formatCost, formatTokens } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -228,26 +229,28 @@ export const SyncPairingPanel: React.FC<SyncPairingPanelProps> = ({
             </div>
           </div>
 
-          <div className="mt-2.5 grid grid-cols-3 gap-1.5 rounded-xl border border-white/5 bg-[#04060d] p-2 text-center font-mono-hud">
-            <div>
-              <div className="text-[9px] text-slate-500">ACTIVE</div>
-              <div className="text-xs font-bold text-emerald-300">
-                {fleet.total_active_sessions}
+          <HudTooltip title={t.fleetTitle} content={t.tipFleetStats} className="mt-2.5 w-full">
+            <div className="grid w-full grid-cols-3 gap-1.5 rounded-xl border border-white/5 bg-[#04060d] p-2 text-center font-mono-hud">
+              <div>
+                <div className="text-[9px] text-slate-500">ACTIVE</div>
+                <div className="text-xs font-bold text-emerald-300">
+                  {fleet.total_active_sessions}
+                </div>
+              </div>
+              <div>
+                <div className="text-[9px] text-slate-500">FLUX</div>
+                <div className="text-xs font-bold text-slate-100">
+                  {formatTokens(fleet.total_today_tokens)}
+                </div>
+              </div>
+              <div>
+                <div className="text-[9px] text-slate-500">EQUIV</div>
+                <div className="text-xs font-bold text-cyan-300">
+                  {formatCost(fleet.total_estimated_cost_usd)}
+                </div>
               </div>
             </div>
-            <div>
-              <div className="text-[9px] text-slate-500">FLUX</div>
-              <div className="text-xs font-bold text-slate-100">
-                {formatTokens(fleet.total_today_tokens)}
-              </div>
-            </div>
-            <div>
-              <div className="text-[9px] text-slate-500">EQUIV</div>
-              <div className="text-xs font-bold text-cyan-300">
-                {formatCost(fleet.total_estimated_cost_usd)}
-              </div>
-            </div>
-          </div>
+          </HudTooltip>
 
           <div className="mt-2.5 space-y-1.5">
             {fleet.nodes.map((n) => (

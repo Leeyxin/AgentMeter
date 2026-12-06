@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Cpu, Flame, Radio, TrendingDown, Zap } from "lucide-react";
+import { HudTooltip } from "@/components/HudTooltip";
 import {
   formatCost,
   formatDurationMinutes,
@@ -149,14 +150,16 @@ export const HorizonDeck: React.FC<HorizonDeckProps> = ({ snapshot, providers })
           })}
         </div>
 
-        <div className="inline-flex items-center gap-1 rounded-full border border-slate-800 bg-slate-950/80 px-2 py-0.5 text-[10px] font-mono-hud text-slate-300">
-          <Radio
-            className={`h-3 w-3 ${
-              totalActiveSessions > 0 ? "text-emerald-400 animate-pulse" : "text-slate-500"
-            }`}
-          />
-          {totalActiveSessions > 0 ? t.liveCount(totalActiveSessions) : t.standby}
-        </div>
+        <HudTooltip title={totalActiveSessions > 0 ? t.liveCount(totalActiveSessions) : t.standby} content={t.tipLiveBadge}>
+          <div className="inline-flex items-center gap-1 rounded-full border border-slate-800 bg-slate-950/80 px-2 py-0.5 text-[10px] font-mono-hud text-slate-300">
+            <Radio
+              className={`h-3 w-3 ${
+                totalActiveSessions > 0 ? "text-emerald-400 animate-pulse" : "text-slate-500"
+              }`}
+            />
+            {totalActiveSessions > 0 ? t.liveCount(totalActiveSessions) : t.standby}
+          </div>
+        </HudTooltip>
       </div>
 
       {/* 180-Degree Aerospace Horizon Gauge */}
@@ -240,88 +243,102 @@ export const HorizonDeck: React.FC<HorizonDeckProps> = ({ snapshot, providers })
           />
         </svg>
 
-        <div className="pointer-events-none -mt-[78px] flex flex-col items-center text-center">
-          <span className="text-[10px] font-mono-hud uppercase tracking-[0.18em] text-slate-400">
-            {focusedProvider?.display_name ?? "AGENT METER"}
-          </span>
-          <div className="mt-0.5 flex items-baseline gap-1 font-mono-hud">
-            <span className="text-4xl font-bold tracking-tighter text-white">
-              {hasPercent ? Math.round(clamped) : "--"}
+        <HudTooltip
+          title={focusedProvider?.display_name ?? "AGENT METER"}
+          content={t.tipHorizonGauge}
+          className="-mt-[78px]"
+        >
+          <div className="flex flex-col items-center text-center">
+            <span className="text-[10px] font-mono-hud uppercase tracking-[0.18em] text-slate-400">
+              {focusedProvider?.display_name ?? "AGENT METER"}
             </span>
-            <span className="text-sm font-semibold text-slate-400">%</span>
+            <div className="mt-0.5 flex items-baseline gap-1 font-mono-hud">
+              <span className="text-4xl font-bold tracking-tighter text-white">
+                {hasPercent ? Math.round(clamped) : "--"}
+              </span>
+              <span className="text-sm font-semibold text-slate-400">%</span>
+            </div>
+            <span className="mt-0.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[10px] font-mono-hud text-slate-300">
+              {focusedProvider?.quotas[0]?.label ?? focusedProvider?.plan_tier ?? t.ready}
+            </span>
           </div>
-          <span className="mt-0.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[10px] font-mono-hud text-slate-300">
-            {focusedProvider?.quotas[0]?.label ?? focusedProvider?.plan_tier ?? t.ready}
-          </span>
-        </div>
+        </HudTooltip>
       </div>
 
       {/* Burn Rate & ETA Forecast Telemetry Strip */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/[0.06] bg-[#04060d]/90 px-3 py-2 font-mono-hud text-[10px]">
-        <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-semibold ${burnBadge.cls}`}>
-          <TrendingDown className="h-3 w-3" />
-          {burnBadge.text}
-        </span>
+      <HudTooltip title={burnBadge.text} content={t.tipBurnForecast} className="mt-3 w-full">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/[0.06] bg-[#04060d]/90 px-3 py-2 font-mono-hud text-[10px]">
+          <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-semibold ${burnBadge.cls}`}>
+            <TrendingDown className="h-3 w-3" />
+            {burnBadge.text}
+          </span>
 
-        <div className="flex items-center gap-2 text-slate-300">
-          {forecast && forecast.burn_rate_pct_per_hour > 0 ? (
-            <>
-              <span>
-                {forecast.burn_rate_pct_per_hour.toFixed(1)}
-                {t.burnRateUnit}
-              </span>
-              {forecast.eta_to_empty_minutes != null && (
-                <span className="text-slate-400">
-                  · {t.etaEmpty(formatDurationMinutes(forecast.eta_to_empty_minutes, locale))}
+          <div className="flex items-center gap-2 text-slate-300">
+            {forecast && forecast.burn_rate_pct_per_hour > 0 ? (
+              <>
+                <span>
+                  {forecast.burn_rate_pct_per_hour.toFixed(1)}
+                  {t.burnRateUnit}
                 </span>
-              )}
-            </>
-          ) : (
-            <span className="text-slate-500">0.0{t.burnRateUnit}</span>
-          )}
+                {forecast.eta_to_empty_minutes != null && (
+                  <span className="text-slate-400">
+                    · {t.etaEmpty(formatDurationMinutes(forecast.eta_to_empty_minutes, locale))}
+                  </span>
+                )}
+              </>
+            ) : (
+              <span className="text-slate-500">0.0{t.burnRateUnit}</span>
+            )}
+          </div>
         </div>
-      </div>
+      </HudTooltip>
 
       {/* Cyber Bento Telemetry Strip */}
       <div className="mt-3 grid grid-cols-3 gap-2">
-        <div className="rounded-2xl border border-slate-800/90 bg-[#050811]/90 p-2.5">
-          <div className="flex items-center gap-1 text-[9px] font-mono-hud uppercase tracking-wider text-slate-400">
-            <Flame className="h-3 w-3 text-amber-400" />
-            {t.fluxToday}
+        <HudTooltip title={t.fluxToday} content={t.tipFluxToday} className="w-full">
+          <div className="w-full rounded-2xl border border-slate-800/90 bg-[#050811]/90 p-2.5 transition hover:border-slate-700">
+            <div className="flex items-center gap-1 text-[9px] font-mono-hud uppercase tracking-wider text-slate-400">
+              <Flame className="h-3 w-3 text-amber-400" />
+              {t.fluxToday}
+            </div>
+            <div className="mt-1 font-mono-hud text-sm font-bold text-slate-50">
+              {formatTokens(snapshot.total_today_tokens.total_tokens)}
+            </div>
           </div>
-          <div className="mt-1 font-mono-hud text-sm font-bold text-slate-50">
-            {formatTokens(snapshot.total_today_tokens.total_tokens)}
-          </div>
-        </div>
+        </HudTooltip>
 
-        <div className="rounded-2xl border border-slate-800/90 bg-[#050811]/90 p-2.5">
-          <div className="flex items-center gap-1 text-[9px] font-mono-hud uppercase tracking-wider text-slate-400">
-            <Zap className="h-3 w-3" style={{ color: palette.primary }} />
-            {t.cacheHit}
+        <HudTooltip title={t.cacheHit} content={t.tipCacheHit} className="w-full">
+          <div className="w-full rounded-2xl border border-slate-800/90 bg-[#050811]/90 p-2.5 transition hover:border-slate-700">
+            <div className="flex items-center gap-1 text-[9px] font-mono-hud uppercase tracking-wider text-slate-400">
+              <Zap className="h-3 w-3" style={{ color: palette.primary }} />
+              {t.cacheHit}
+            </div>
+            <div className="mt-1 font-mono-hud text-sm font-bold" style={{ color: palette.primary }}>
+              {cacheHit.toFixed(1)}%
+            </div>
+            <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-slate-800">
+              <div
+                className="h-full rounded-full"
+                style={{
+                  width: `${Math.min(100, cacheHit)}%`,
+                  background: `linear-gradient(90deg, ${palette.primary}, ${palette.secondary})`,
+                }}
+              />
+            </div>
           </div>
-          <div className="mt-1 font-mono-hud text-sm font-bold" style={{ color: palette.primary }}>
-            {cacheHit.toFixed(1)}%
-          </div>
-          <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-slate-800">
-            <div
-              className="h-full rounded-full"
-              style={{
-                width: `${Math.min(100, cacheHit)}%`,
-                background: `linear-gradient(90deg, ${palette.primary}, ${palette.secondary})`,
-              }}
-            />
-          </div>
-        </div>
+        </HudTooltip>
 
-        <div className="rounded-2xl border border-slate-800/90 bg-[#050811]/90 p-2.5">
-          <div className="flex items-center gap-1 text-[9px] font-mono-hud uppercase tracking-wider text-slate-400">
-            <Cpu className="h-3 w-3 text-emerald-400" />
-            {t.apiEquiv}
+        <HudTooltip title={t.apiEquiv} content={t.tipApiEquiv} className="w-full">
+          <div className="w-full rounded-2xl border border-slate-800/90 bg-[#050811]/90 p-2.5 transition hover:border-slate-700">
+            <div className="flex items-center gap-1 text-[9px] font-mono-hud uppercase tracking-wider text-slate-400">
+              <Cpu className="h-3 w-3 text-emerald-400" />
+              {t.apiEquiv}
+            </div>
+            <div className="mt-1 font-mono-hud text-sm font-bold text-emerald-300">
+              {formatCost(snapshot.total_today_tokens.estimated_cost_usd)}
+            </div>
           </div>
-          <div className="mt-1 font-mono-hud text-sm font-bold text-emerald-300">
-            {formatCost(snapshot.total_today_tokens.estimated_cost_usd)}
-          </div>
-        </div>
+        </HudTooltip>
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 import React from "react";
 import { Cpu, Sparkles, TrendingDown, Zap } from "lucide-react";
+import { HudTooltip } from "@/components/HudTooltip";
 import { SegmentedFuelBar } from "@/components/SegmentedFuelBar";
 import {
   formatCost,
@@ -81,14 +82,16 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({ provider }) => {
           </div>
         </div>
 
-        <div className="text-right font-mono-hud">
-          <div className="text-xs font-bold text-slate-100">
-            {formatTokens(provider.today_tokens.total_tokens)}
+        <HudTooltip title={`${provider.short_label} · ${t.fluxToday}`} content={t.tipApiEquiv}>
+          <div className="text-right font-mono-hud">
+            <div className="text-xs font-bold text-slate-100">
+              {formatTokens(provider.today_tokens.total_tokens)}
+            </div>
+            <div className="text-[10px] text-slate-400">
+              {formatCost(provider.today_tokens.estimated_cost_usd)} {t.eqSuffix}
+            </div>
           </div>
-          <div className="text-[10px] text-slate-400">
-            {formatCost(provider.today_tokens.estimated_cost_usd)} {t.eqSuffix}
-          </div>
-        </div>
+        </HudTooltip>
       </div>
 
       {provider.quotas.length > 0 ? (
@@ -104,17 +107,21 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({ provider }) => {
       )}
 
       <div className="mt-3 flex items-center justify-between border-t border-white/5 pt-2 text-[10px] font-mono-hud text-slate-400">
-        <span className="inline-flex items-center gap-1">
-          <Zap className="h-3 w-3 text-cyan-400" />
-          {t.cacheLabel}{" "}
-          <strong className="text-slate-200">
-            {provider.today_tokens.cache_hit_rate_percent.toFixed(1)}%
-          </strong>
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <Cpu className="h-3 w-3 text-violet-400" />
-          {provider.health.indexed_sessions} {t.logsLabel} · {provider.health.latency_ms ?? 0}ms
-        </span>
+        <HudTooltip title={t.cacheHit} content={t.tipProviderCache}>
+          <span className="inline-flex items-center gap-1">
+            <Zap className="h-3 w-3 text-cyan-400" />
+            {t.cacheLabel}{" "}
+            <strong className="text-slate-200">
+              {provider.today_tokens.cache_hit_rate_percent.toFixed(1)}%
+            </strong>
+          </span>
+        </HudTooltip>
+        <HudTooltip title={provider.health.source_kind} content={t.tipProviderLogs}>
+          <span className="inline-flex items-center gap-1">
+            <Cpu className="h-3 w-3 text-violet-400" />
+            {provider.health.indexed_sessions} {t.logsLabel} · {provider.health.latency_ms ?? 0}ms
+          </span>
+        </HudTooltip>
       </div>
     </div>
   );

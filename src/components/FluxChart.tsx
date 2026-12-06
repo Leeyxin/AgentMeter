@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { BarChart3, FolderKanban, Zap } from "lucide-react";
+import { HudTooltip } from "@/components/HudTooltip";
 import { formatCost, formatTokens, providerKey } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { useHudTheme } from "@/lib/theme";
@@ -28,10 +29,12 @@ export const FluxChart: React.FC<FluxChartProps> = ({ dailyTrend, projects }) =>
       {/* 7-Day Flux Waveform */}
       <div className="deck-panel rounded-2xl p-3.5">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 font-mono-hud text-[10px] font-bold uppercase tracking-[0.14em] text-slate-300">
-            <BarChart3 className="h-3.5 w-3.5" style={{ color: palette.primary }} />
-            <span>{t.trendTitle}</span>
-          </div>
+          <HudTooltip title={t.trendTitle} content={t.tipTrendChart}>
+            <div className="flex items-center gap-1.5 font-mono-hud text-[10px] font-bold uppercase tracking-[0.14em] text-slate-300">
+              <BarChart3 className="h-3.5 w-3.5" style={{ color: palette.primary }} />
+              <span>{t.trendTitle}</span>
+            </div>
+          </HudTooltip>
           <div className="font-mono-hud text-[10px] text-slate-400">
             {t.trendTotal}:{" "}
             <strong className="text-slate-100">{formatTokens(total7dTokens)}</strong> ·{" "}
@@ -93,10 +96,12 @@ export const FluxChart: React.FC<FluxChartProps> = ({ dailyTrend, projects }) =>
       {/* Project Attribution Leaderboard */}
       <div className="deck-panel rounded-2xl p-3.5">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 font-mono-hud text-[10px] font-bold uppercase tracking-[0.14em] text-slate-300">
-            <FolderKanban className="h-3.5 w-3.5" style={{ color: palette.secondary }} />
-            <span>{t.projectsTitle}</span>
-          </div>
+          <HudTooltip title={t.projectsTitle} content={t.tipProjectBoard}>
+            <div className="flex items-center gap-1.5 font-mono-hud text-[10px] font-bold uppercase tracking-[0.14em] text-slate-300">
+              <FolderKanban className="h-3.5 w-3.5" style={{ color: palette.secondary }} />
+              <span>{t.projectsTitle}</span>
+            </div>
+          </HudTooltip>
           <span className="font-mono-hud text-[10px] text-slate-500">{projects.length}</span>
         </div>
 

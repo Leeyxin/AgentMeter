@@ -115,6 +115,31 @@ const zh = {
 
   // Mini HUD
   miniExpandTitle: "展开完整 HUD",
+
+  // Hover Metric Tooltips
+  tipLiveBadge: "过去 15 分钟内存在活动的 AI Agent 会话数量；无活跃任务时显示待机。",
+  tipHorizonGauge:
+    "当前选中 Agent 主配额窗口的剩余百分比。Codex 读取服务端精确值；反重力在未安装 agy CLI 时为基于本地日志的估算值。",
+  tipBurnForecast:
+    "根据近期消耗斜率推算每小时消耗配额速度（%/时）及预计耗尽倒计时，并与重置时间对比判断是否会在刷新前触顶。",
+  tipFluxToday:
+    "今日所有已启用 Agent 累计消耗的总 Token 数（新输入 + 缓存命中读取 + 模型输出）。",
+  tipCacheHit:
+    "命中 Prompt Cache 的输入 Token 占总输入的比例。越高代表上下文复用越好，越省配额和费用。",
+  tipApiEquiv:
+    "按对应模型公开 API 单价（含缓存折扣）折算的今日等效美元金额，方便衡量订阅套餐性价比。",
+  tipQuotaBar:
+    "24 格分段电量条，每格约代表 4.2% 剩余额度。余量低于 38% 亮琥珀色、低于 18% 亮绯红预警。",
+  tipResetCountdown:
+    "该滚动配额窗口预计恢复/重置的剩余时间。Codex 来自服务端精确时间戳；反重力本地模式按窗口内最早活跃会话时间推算。",
+  tipProviderCache: "该 Agent 今日所有会话的平均 Prompt 缓存命中率。",
+  tipProviderLogs: "已扫描索引的本地会话日志文件数，以及最近一次本地扫描耗时（毫秒）。",
+  tipTrendChart: "统计近 7 天每日会话总 Token 消耗与等效费用，鼠标移到柱体上可查看当天详情。",
+  tipProjectBoard:
+    "仅按项目目录名（脱敏处理，不存完整路径）汇总各仓库的累计 Token 消耗与缓存命中率。",
+  tipSessionTurns: "模型推理响应轮次（Model Turns）与 Agent 调用终端/文件工具的总次数。",
+  tipSessionCache: "本次会话的 Prompt 缓存命中率，越高说明长上下文复用效率越高。",
+  tipFleetStats: "汇总本机与所有已配对 Mac / Windows 设备的活跃会话数、今日总通量与等效成本。",
 };
 
 const en: typeof zh = {
@@ -229,6 +254,31 @@ const en: typeof zh = {
 
   // Mini HUD
   miniExpandTitle: "Expand full HUD",
+
+  // Hover Metric Tooltips
+  tipLiveBadge: "Number of AI agent sessions active within the last 15 minutes; shows STANDBY when idle.",
+  tipHorizonGauge:
+    "Remaining percentage of the selected agent's primary quota window. Codex uses exact server limits; Antigravity shows a local estimate until `agy` CLI is installed.",
+  tipBurnForecast:
+    "Estimated hourly quota consumption rate (%/hr) and time until empty, compared against the next reset window to flag SAFE vs OVERBURN.",
+  tipFluxToday:
+    "Total tokens processed today across all enabled agents (uncached input + cached prompt reads + output).",
+  tipCacheHit:
+    "Percentage of input tokens served from Prompt Cache. Higher means better context reuse and lower quota burn.",
+  tipApiEquiv:
+    "Estimated USD cost today at public API list pricing (including cache discounts), useful for gauging subscription value.",
+  tipQuotaBar:
+    "24-cell segmented quota meter (~4.2% remaining per cell). Shifts to amber below 38% and crimson below 18%.",
+  tipResetCountdown:
+    "Estimated time until this rolling quota window refills. Codex uses exact server timestamps; Antigravity local mode anchors to the earliest session in the window.",
+  tipProviderCache: "Average Prompt Cache hit rate across this agent's sessions today.",
+  tipProviderLogs: "Number of indexed local session logs and the duration of the latest scan in milliseconds.",
+  tipTrendChart: "Daily token flux and API-equivalent cost over the last 7 days. Hover any bar for daily details.",
+  tipProjectBoard:
+    "Token consumption and cache efficiency grouped by workspace directory basename (paths are redacted for privacy).",
+  tipSessionTurns: "Model inference turns and total tool calls executed during this agent session.",
+  tipSessionCache: "Prompt Cache hit rate for this individual session.",
+  tipFleetStats: "Combined active sessions, today's token flux, and equivalent cost across this device and all paired desktops.",
 };
 
 export type Messages = typeof zh;

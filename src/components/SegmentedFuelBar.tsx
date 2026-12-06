@@ -1,5 +1,6 @@
 import React from "react";
 import { Clock } from "lucide-react";
+import { HudTooltip } from "@/components/HudTooltip";
 import { formatResetCountdown } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import type { QuotaWindow } from "@/types/agentmeter";
@@ -15,7 +16,7 @@ export const SegmentedFuelBar: React.FC<SegmentedFuelBarProps> = ({
   tone,
   segments = 24,
 }) => {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const remaining = Math.max(0, Math.min(100, quota.remaining_percent));
   const filledCount = Math.round((remaining / 100) * segments);
   const isCritical = remaining <= 18;
@@ -74,10 +75,12 @@ export const SegmentedFuelBar: React.FC<SegmentedFuelBarProps> = ({
           )}
         </div>
         <div className="flex shrink-0 items-center gap-2 font-mono-hud">
-          <span className="inline-flex items-center gap-1 rounded-md bg-slate-900/90 px-1.5 py-0.5 text-[10px] text-slate-400 border border-slate-800/80">
-            <Clock className="h-2.5 w-2.5 text-slate-500" />
-            {formatResetCountdown(quota, locale)}
-          </span>
+          <HudTooltip title={quota.label} content={t.tipResetCountdown}>
+            <span className="inline-flex items-center gap-1 rounded-md bg-slate-900/90 px-1.5 py-0.5 text-[10px] text-slate-400 border border-slate-800/80">
+              <Clock className="h-2.5 w-2.5 text-slate-500" />
+              {formatResetCountdown(quota, locale)}
+            </span>
+          </HudTooltip>
           <span
             className={`text-xs font-bold ${
               isCritical
@@ -94,27 +97,29 @@ export const SegmentedFuelBar: React.FC<SegmentedFuelBarProps> = ({
         </div>
       </div>
 
-      <div
-        className="grid gap-[3px] rounded-lg bg-[#04060b] p-1.5 border border-slate-800/80"
-        style={{ gridTemplateColumns: `repeat(${segments}, minmax(0, 1fr))` }}
-      >
-        {Array.from({ length: segments }).map((_, idx) => {
-          const lit = idx < filledCount;
-          return (
-            <div
-              key={idx}
-              className="h-2.5 rounded-[2px] transition-all duration-300"
-              style={
-                lit
-                  ? activeCellStyle(idx)
-                  : {
-                      background: "rgba(30, 41, 59, 0.55)",
-                    }
-              }
-            />
-          );
-        })}
-      </div>
+      <HudTooltip title={`${quota.label} · ${Math.round(remaining)}%`} content={t.tipQuotaBar} className="w-full">
+        <div
+          className="grid w-full gap-[3px] rounded-lg bg-[#04060b] p-1.5 border border-slate-800/80"
+          style={{ gridTemplateColumns: `repeat(${segments}, minmax(0, 1fr))` }}
+        >
+          {Array.from({ length: segments }).map((_, idx) => {
+            const lit = idx < filledCount;
+            return (
+              <div
+                key={idx}
+                className="h-2.5 rounded-[2px] transition-all duration-300"
+                style={
+                  lit
+                    ? activeCellStyle(idx)
+                    : {
+                        background: "rgba(30, 41, 59, 0.55)",
+                      }
+                }
+              />
+            );
+          })}
+        </div>
+      </HudTooltip>
     </div>
   );
 };

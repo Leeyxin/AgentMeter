@@ -1,6 +1,7 @@
 import React from "react";
 import { FolderGit2, Layers, Wrench, Zap } from "lucide-react";
 import { FluxChart } from "@/components/FluxChart";
+import { HudTooltip } from "@/components/HudTooltip";
 import {
   formatCost,
   formatRelativeTime,
@@ -79,24 +80,30 @@ export const SessionsView: React.FC<SessionsViewProps> = ({
                         {s.model}
                       </span>
                     )}
-                    <span className="inline-flex items-center gap-1">
-                      <Layers className="h-3 w-3 text-slate-500" />
-                      {s.turn_count}
-                      {t.turnsUnit}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Wrench className="h-3 w-3 text-slate-500" />
-                      {s.tool_call_count}
-                      {t.opsUnit}
-                    </span>
+                    <HudTooltip title={`${s.turn_count}${t.turnsUnit} · ${s.tool_call_count}${t.opsUnit}`} content={t.tipSessionTurns}>
+                      <span className="inline-flex items-center gap-2">
+                        <span className="inline-flex items-center gap-1">
+                          <Layers className="h-3 w-3 text-slate-500" />
+                          {s.turn_count}
+                          {t.turnsUnit}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Wrench className="h-3 w-3 text-slate-500" />
+                          {s.tool_call_count}
+                          {t.opsUnit}
+                        </span>
+                      </span>
+                    </HudTooltip>
                   </div>
 
                   <div className="flex items-center gap-2 text-slate-100">
                     <span className="font-bold">{formatTokens(s.tokens.total_tokens)}</span>
-                    <span className="inline-flex items-center gap-0.5 text-cyan-300">
-                      <Zap className="h-3 w-3" />
-                      {cachePct.toFixed(0)}%
-                    </span>
+                    <HudTooltip title={t.cacheHit} content={t.tipSessionCache}>
+                      <span className="inline-flex items-center gap-0.5 text-cyan-300">
+                        <Zap className="h-3 w-3" />
+                        {cachePct.toFixed(0)}%
+                      </span>
+                    </HudTooltip>
                     <span className="text-emerald-300">
                       {formatCost(s.tokens.estimated_cost_usd)}
                     </span>
