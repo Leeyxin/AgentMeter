@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Activity, Maximize2 } from "lucide-react";
 import { api } from "@/lib/api";
-import { providerKey } from "@/lib/format";
+import { isProviderAvailable, providerKey } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { useHudTheme } from "@/lib/theme";
 import type { DashboardSnapshot } from "@/types/agentmeter";
@@ -35,7 +35,7 @@ export const MiniHudBar: React.FC = () => {
     };
   }, []);
 
-  const enabled = (snapshot?.providers ?? []).filter((p) => p.enabled).slice(0, 2);
+  const visible = (snapshot?.providers ?? []).filter(isProviderAvailable).slice(0, 2);
 
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -66,33 +66,39 @@ export const MiniHudBar: React.FC = () => {
       </div>
 
       <div data-tauri-drag-region className="flex items-center gap-2.5 font-mono-hud text-[11px]">
-        {enabled.map((p) => {
-          const isCodex = providerKey(p.provider) === "codex";
-          const rem = p.primary_remaining_percent;
-          const color =
-            rem != null && rem <= 20
-              ? "#ff4d79"
-              : isCodex
-                ? palette.codexPrimary
-                : palette.primary;
-          return (
-            <div key={providerKey(p.provider)} className="flex items-center gap-1.5">
-              <span className="text-[10px] font-bold text-slate-400">{p.short_label}</span>
-              <span className="font-bold" style={{ color }}>
-                {rem != null ? `${Math.round(rem)}%` : "--"}
-              </span>
-              <div className="h-1.5 w-8 overflow-hidden rounded-full bg-slate-800">
-                <div
-                  className="h-full rounded-full transition-all duration-500"
-                  style={{
-                    width: `${Math.max(0, Math.min(100, rem ?? 0))}%`,
-                    backgroundColor: color,
-                  }}
-                />
+        {visible.length === 0 ? (
+          <span className="text-[10px] font-semibold tracking-wider text-slate-400">
+            {t.standby}
+          </span>
+        ) : (
+          visible.map((p) => {
+            const isCodex = providerKey(p.provider) === "codex";
+            const rem = p.primary_remaining_percent;
+            const color =
+              rem != null && rem <= 20
+                ? "#ff4d79"
+                : isCodex
+                  ? palette.codexPrimary
+                  : palette.primary;
+            return (
+              <div key={providerKey(p.provider)} className="flex items-center gap-1.5">
+                <span className="text-[10px] font-bold text-slate-400">{p.short_label}</span>
+                <span className="font-bold" style={{ color }}>
+                  {rem != null ? `${Math.round(rem)}%` : "--"}
+                </span>
+                <div className="h-1.5 w-8 overflow-hidden rounded-full bg-slate-800">
+                  <div
+                    className="h-full rounded-full transition-all duration-500"
+                    style={{
+                      width: `${Math.max(0, Math.min(100, rem ?? 0))}%`,
+                      backgroundColor: color,
+                    }}
+                  />
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
 
       <button

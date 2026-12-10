@@ -116,9 +116,19 @@ impl ProviderRegistry {
 }
 
 pub fn build_tray_summary(providers: &[ProviderSnapshot]) -> String {
-    let parts: Vec<String> = providers
+    let available: Vec<&ProviderSnapshot> = providers
         .iter()
-        .filter(|p| p.enabled)
+        .filter(|p| {
+            p.enabled
+                && !matches!(
+                    p.health.status,
+                    HealthStatus::NotInstalled | HealthStatus::Disabled
+                )
+        })
+        .collect();
+
+    let parts: Vec<String> = available
+        .iter()
         .filter_map(|p| {
             p.primary_remaining_percent
                 .map(|rem| format!("{} {:.0}%", p.short_label, rem.clamp(0.0, 100.0)))
@@ -126,7 +136,7 @@ pub fn build_tray_summary(providers: &[ProviderSnapshot]) -> String {
         .collect();
 
     if parts.is_empty() {
-        let active: u32 = providers.iter().map(|p| p.active_session_count).sum();
+        let active: u32 = available.iter().map(|p| p.active_session_count).sum();
         if active > 0 {
             format!("{} active", active)
         } else {
@@ -167,5 +177,60 @@ fn current_platform() -> &'static str {
     )))]
     {
         "unknown"
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::models::{DataHealth, ProviderId};
+
+    fn sample_provider(
+        provider: ProviderId,
+        enabled: bool,
+        status: HealthStatus,
+        remaining: Option<f64>,
+    ) -> ProviderSnapshot {
+        ProviderSnapshot {
+            display_name: provider.display_name().to_string(),
+            short_label: provider.short_label().to_string(),
+            provider,
+            enabled,
+            plan_tier: None,
+            account_hint: None,
+            primary_remaining_percent: remaining,
+            burn_forecast: None,
+            quotas: Vec::new(),
+            today_tokens: TokenMetrics::default(),
+            active_session_count: 0,
+            recent_sessions: Vec::new(),
+            health: DataHealth {
+                status,
+                source_kind: "test".to_string(),
+                source_location: None,
+                last_synced_at: None,
+                indexed_sessions: 0,
+                latency_ms: None,
+                message: String::new(),
+            },
+        }
+    }
+
+    #[test]
+    fn tray_summary_skips_uninstalled_and_disabled_providers() {
+        let providers = vec![
+            sample_provider(ProviderId::Antigravity, true, HealthStatus::Healthy, Some(79.0)),
+            sample_provider(ProviderId::Codex, true, HealthStatus::NotInstalled, Some(100.0)),
+            sample_provider(ProviderId::ClaudeCode, false, HealthStatus::Disabled, Some(50.0)),
+        ];
+        assert_eq!(build_tray_summary(&providers), "AGY 79%");
+
+        let only_uninstalled = vec![sample_provider(
+            ProviderId::Codex,
+            true,
+            HealthStatus::NotInstalled,
+            None,
+        )];
+        assert_eq!(build_tray_summary(&only_uninstalled), "Idle");
     }
 }

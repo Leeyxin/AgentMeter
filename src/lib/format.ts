@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/i18n";
-import type { ProviderId, QuotaWindow } from "@/types/agentmeter";
+import type { ProviderId, ProviderSnapshot, QuotaWindow } from "@/types/agentmeter";
 
 export function formatTokens(count: number): string {
   if (count >= 1_000_000) {
@@ -66,6 +66,18 @@ export function formatRelativeTime(iso: string, locale: Locale = "en"): string {
 
 export function providerKey(id: ProviderId): string {
   return typeof id === "string" ? id : id.custom;
+}
+
+/**
+ * Returns true when a provider is enabled and actually detected on the device
+ * (i.e. not marked `not_installed` or `disabled`).
+ */
+export function isProviderAvailable(provider: ProviderSnapshot): boolean {
+  return (
+    provider.enabled &&
+    provider.health.status !== "not_installed" &&
+    provider.health.status !== "disabled"
+  );
 }
 
 export function providerAccent(id: ProviderId): {

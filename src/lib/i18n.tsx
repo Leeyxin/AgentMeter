@@ -28,6 +28,11 @@ const zh = {
   apiEquiv: "等效成本",
   activeModules: "活跃遥测模块",
   onlineCount: (n: number) => `${n} 在线`,
+  noProvidersTitle: "暂未检测到本地 Agent",
+  noProvidersDesc:
+    "本机未检测到 Antigravity 或 Codex。安装并使用对应工具后仪表将自动出现，也可前往诊断页查看探测路径或配对远程桌面。",
+  openDiagBtn: "查看诊断",
+  openLinkBtn: "互联与设置",
   burnIdle: "静默待机",
   burnSafe: "安全 · 可撑至重置",
   burnCaution: "注意 · 速率偏高",
@@ -166,6 +171,11 @@ const en: typeof zh = {
   apiEquiv: "API EQUIV",
   activeModules: "ACTIVE TELEMETRY MODULES",
   onlineCount: (n: number) => `${n} ONLINE`,
+  noProvidersTitle: "NO LOCAL AGENTS DETECTED",
+  noProvidersDesc:
+    "Neither Antigravity nor Codex was detected on this device. Gauges appear automatically once installed, or open Diag / Link to inspect paths or pair a desktop node.",
+  openDiagBtn: "Open Diag",
+  openLinkBtn: "Link & Settings",
   burnIdle: "IDLE",
   burnSafe: "SAFE · SURVIVES RESET",
   burnCaution: "CAUTION · ELEVATED BURN",

@@ -20,7 +20,7 @@ import { ProviderCard } from "@/components/ProviderCard";
 import { SessionsView } from "@/components/SessionsView";
 import { SyncPairingPanel } from "@/components/SyncPairingPanel";
 import { useAgentMeter } from "@/hooks/useAgentMeter";
-import { providerKey } from "@/lib/format";
+import { isProviderAvailable, providerKey } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { useHudTheme } from "@/lib/theme";
 import type { ActiveTab } from "@/types/agentmeter";
@@ -62,7 +62,7 @@ export default function App() {
   })();
   const [activeTab, setActiveTab] = useState<ActiveTab>(initialTab);
   const isMobile = runtime?.is_mobile ?? false;
-  const enabledProviders = (snapshot?.providers ?? []).filter((p) => p.enabled);
+  const visibleProviders = (snapshot?.providers ?? []).filter(isProviderAvailable);
   const alertCount = snapshot?.alerts?.length ?? 0;
 
   const tabs: Array<{
@@ -223,17 +223,60 @@ export default function App() {
 
         {activeTab === "pulse" && snapshot && (
           <div className="space-y-3.5">
-            <HorizonDeck snapshot={snapshot} providers={enabledProviders} />
+            {visibleProviders.length > 0 ? (
+              <>
+                <HorizonDeck snapshot={snapshot} providers={visibleProviders} />
 
-            <section className="space-y-2.5">
-              <div className="flex items-center justify-between px-1 font-mono-hud text-[10px] uppercase tracking-[0.14em] text-slate-500">
-                <span>{t.activeModules}</span>
-                <span>{t.onlineCount(enabledProviders.length)}</span>
-              </div>
-              {enabledProviders.map((p) => (
-                <ProviderCard key={providerKey(p.provider)} provider={p} />
-              ))}
-            </section>
+                <section className="space-y-2.5">
+                  <div className="flex items-center justify-between px-1 font-mono-hud text-[10px] uppercase tracking-[0.14em] text-slate-500">
+                    <span>{t.activeModules}</span>
+                    <span>{t.onlineCount(visibleProviders.length)}</span>
+                  </div>
+                  {visibleProviders.map((p) => (
+                    <ProviderCard key={providerKey(p.provider)} provider={p} />
+                  ))}
+                </section>
+              </>
+            ) : (
+              <section className="deck-panel rounded-3xl p-5 text-center">
+                <div
+                  className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl border bg-slate-950/90"
+                  style={{
+                    borderColor: `${palette.primary}55`,
+                    boxShadow: `0 0 20px ${palette.primary}28`,
+                  }}
+                >
+                  <Gauge className="h-5 w-5" style={{ color: palette.primary }} />
+                </div>
+                <h2 className="mt-3 font-mono-hud text-xs font-bold tracking-[0.14em] text-slate-100">
+                  {t.noProvidersTitle}
+                </h2>
+                <p className="mt-2 text-xs leading-relaxed text-slate-400">
+                  {t.noProvidersDesc}
+                </p>
+                <div className="mt-4 flex items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("health")}
+                    className="rounded-xl border border-white/12 bg-white/5 px-3 py-1.5 font-mono-hud text-[11px] font-semibold text-slate-200 transition hover:border-white/25 hover:text-white"
+                  >
+                    {t.openDiagBtn}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("sync")}
+                    style={{
+                      borderColor: `${palette.primary}66`,
+                      backgroundColor: `${palette.primary}1c`,
+                      color: palette.primary,
+                    }}
+                    className="rounded-xl border px-3 py-1.5 font-mono-hud text-[11px] font-semibold transition hover:brightness-110"
+                  >
+                    {t.openLinkBtn}
+                  </button>
+                </div>
+              </section>
+            )}
           </div>
         )}
 
